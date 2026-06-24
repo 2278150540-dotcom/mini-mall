@@ -12,6 +12,12 @@ Mini Mall — 微型电商项目。技术栈：Next.js 16 canary + TypeScript + 
 - 不谄媚，不夸 "这是个很好的问题"，不以 "当然可以" 开头
 - 给真实判断 —— 方案有问题直接指出，发现更好做法主动说明
 
+## 编码规范
+
+- TypeScript strict 模式（`tsconfig.json` 中 `strict: true`）
+- UI 文案一律中文（按钮、标签、提示、错误信息等）
+- 代码注释用中文
+
 ## Git
 
 - 不自动 `git commit` 或 `git push`，除非我明确要求

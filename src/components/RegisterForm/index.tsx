@@ -4,12 +4,15 @@
  * 注册表单组件
  * 使用 Server Action 提交，服务端校验 + 错误提示
  */
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { register } from "@/actions/auth";
 import Link from "next/link";
 import type { RegisterFormProps } from "./types";
 
 export function RegisterForm({ onSuccess }: RegisterFormProps) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const [state, dispatch, isPending] = useActionState(
     async (_prev: { error?: string } | null, formData: FormData) => {
       const result = await register(formData);
@@ -94,13 +97,13 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         </div>
       )}
 
-      {/* 提交按钮 */}
+      {/* 提交按钮（hydration 完成前禁用） */}
       <button
         type="submit"
-        disabled={isPending}
+        disabled={!mounted || isPending}
         className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
       >
-        {isPending ? "注册中…" : "注册"}
+        {!mounted ? "加载中…" : isPending ? "注册中…" : "注册"}
       </button>
 
       {/* 登录链接 */}

@@ -34,9 +34,20 @@ export function OrderDetail({ order }: OrderDetailProps) {
             <p className="text-sm text-gray-500">订单编号</p>
             <p className="mt-1 text-sm font-mono text-gray-700">{order.id}</p>
           </div>
-          <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700">
-            {statusLabel}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700">
+              {statusLabel}
+            </span>
+            {/* PENDING 状态显示支付按钮 */}
+            {order.status === "PENDING" && (
+              <Link
+                href={`/orders/${order.id}/pay`}
+                className="rounded-lg bg-green-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-700 transition"
+              >
+                去支付
+              </Link>
+            )}
+          </div>
         </div>
         <p className="mt-2 text-xs text-gray-400">
           下单时间：{formatDateTime(order.createdAt)}

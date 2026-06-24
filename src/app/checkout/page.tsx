@@ -54,15 +54,8 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (result?.upgraded) {
-      toast.success(
-        `🎉 恭喜！消费升级至 ${result.newLevel}！（原 ${result.oldLevel}）`,
-        { duration: 5000 },
-      );
-    }
-
-    toast.success("下单成功！");
-    router.push(`/orders/${result?.orderId}`);
+    toast.success("下单成功，请确认支付");
+    router.push(`/orders/${result?.orderId}/pay`);
   };
 
   if (loading) {

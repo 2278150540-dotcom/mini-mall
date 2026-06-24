@@ -22,8 +22,8 @@ async function getUserId(): Promise<string> {
 }
 
 /**
- * 创建订单
- * 1. 读取购物车 → 2. 计算金额 + 会员折扣 → 3. 创建订单 → 4. 清空购物车 → 5. 更新会员等级
+ * 创建订单（状态 PENDING，需后去支付确认）
+ * 1. 校验收货地址 → 2. 读取购物车 → 3. 计算金额 + 会员折扣 → 4. 创建订单 + 扣库存 + 清空购物车
  */
 export async function createOrder(formData: FormData) {
   const userId = await getUserId();
@@ -90,9 +90,8 @@ export async function createOrder(formData: FormData) {
   const discount = Math.round(subtotal * discountRate * 100) / 100;
   const total = Math.round((subtotal - discount) * 100) / 100;
 
-  // 事务：创建订单 + 扣库存 + 清空购物车 + 确认 + 更新消费
-  const [order, updatedUser] = await prisma.$transaction(async (tx) => {
-    // 1. 创建订单 + OrderItems
+  // 事务：创建订单（PENDING）+ 扣库存 + 清空购物车
+  const order = await prisma.$transaction(async (tx) => {
     const created = await tx.order.create({
       data: {
         userId,
@@ -100,13 +99,13 @@ export async function createOrder(formData: FormData) {
         discount,
         total,
         shippingAddress: JSON.stringify(parsed.data.shippingAddress),
-        status: "CONFIRMED", // 模拟支付，直接确认
+        status: "PENDING", // 待支付
         items: { create: orderItems },
       },
       include: { items: true },
     });
 
-    // 2. 扣减库存
+    // 扣减库存
     for (const item of cartItems) {
       await tx.product.update({
         where: { id: item.productId },
@@ -114,40 +113,73 @@ export async function createOrder(formData: FormData) {
       });
     }
 
-    // 3. 清空购物车
+    // 清空购物车
     await tx.cartItem.deleteMany({ where: { userId } });
 
-    // 4. 更新累计消费
-    const user = await tx.user.update({
+    return created;
+  });
+
+  revalidatePath("/cart");
+  revalidatePath("/orders");
+  return { success: true, orderId: order.id };
+}
+
+/**
+ * 确认支付：PENDING → CONFIRMED + 累计消费 + 检查会员升级
+ */
+export async function confirmOrder(orderId: string) {
+  const userId = await getUserId();
+
+  // 获取订单并校验归属 + 状态
+  const order = await prisma.order.findFirst({
+    where: { id: orderId, userId, status: "PENDING" },
+  });
+
+  if (!order) {
+    return { error: "订单不存在或已支付" };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { membershipLevel: true },
+  });
+
+  const currentLevel = (user?.membershipLevel ?? "NONE") as MembershipLevel;
+
+  // 事务：确认订单 + 累计消费
+  const updatedUser = await prisma.$transaction(async (tx) => {
+    await tx.order.update({
+      where: { id: orderId },
+      data: { status: "CONFIRMED" },
+    });
+
+    const updated = await tx.user.update({
       where: { id: userId },
-      data: { totalSpent: { increment: total } },
+      data: { totalSpent: { increment: order.total } },
       select: { totalSpent: true, membershipLevel: true },
     });
 
-    return [created, user] as const;
+    return updated;
   });
 
-  // 检查会员升级（在事务外，失败不影响订单）
+  // 检查会员升级
   const newLevel = getMembershipLevel(updatedUser.totalSpent);
   if (newLevel !== currentLevel) {
     await prisma.user.update({
       where: { id: userId },
       data: { membershipLevel: newLevel },
     });
-    revalidatePath("/cart");
     revalidatePath("/orders");
     return {
       success: true,
-      orderId: order.id,
       upgraded: true,
       oldLevel: MEMBERSHIP_CONFIG[currentLevel].label,
       newLevel: MEMBERSHIP_CONFIG[newLevel].label,
     };
   }
 
-  revalidatePath("/cart");
   revalidatePath("/orders");
-  return { success: true, orderId: order.id, upgraded: false };
+  return { success: true, upgraded: false };
 }
 
 /**

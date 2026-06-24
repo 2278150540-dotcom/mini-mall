@@ -106,7 +106,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       {/* 登录链接 */}
       <p className="text-center text-sm text-gray-500">
         已有账号？
-        <Link href="/auth/login" className="ml-1 text-blue-600 hover:text-blue-700">
+        <Link href="/login" className="ml-1 text-blue-600 hover:text-blue-700">
           立即登录
         </Link>
       </p>

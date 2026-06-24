@@ -3,7 +3,7 @@
 
 export const authConfig = {
   pages: {
-    signIn: "/auth/login",
+    signIn: "/login",
   },
   callbacks: {
     // 将用户角色和会员等级注入 JWT token
@@ -28,17 +28,27 @@ export const authConfig = {
       const isLoggedIn = !!auth?.user;
       const user = (auth?.user ?? {}) as Record<string, unknown>;
       const isAdmin = user.role === "ADMIN";
-      const isAuthPage = request.nextUrl.pathname.startsWith("/auth");
-      const isAdminPage = request.nextUrl.pathname.startsWith("/admin");
+      const { pathname } = request.nextUrl;
 
-      // 已登录用户访问登录/注册页 → 重定向到首页
+      // 认证页面：已登录 → 首页
+      const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/register");
       if (isAuthPage && isLoggedIn) {
         return Response.redirect(new URL("/", request.nextUrl));
       }
 
-      // 管理员页面检查
-      if (isAdminPage) {
-        if (!isLoggedIn) return Response.redirect(new URL("/auth/login", request.nextUrl));
+      // 需要登录的页面：购物车、结账、订单
+      const isProtectedPage =
+        pathname.startsWith("/cart") ||
+        pathname.startsWith("/checkout") ||
+        pathname.startsWith("/orders");
+
+      if (isProtectedPage && !isLoggedIn) {
+        return Response.redirect(new URL("/login", request.nextUrl));
+      }
+
+      // 管理员页面
+      if (pathname.startsWith("/admin")) {
+        if (!isLoggedIn) return Response.redirect(new URL("/login", request.nextUrl));
         if (!isAdmin) return Response.redirect(new URL("/", request.nextUrl));
       }
 

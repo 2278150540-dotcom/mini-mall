@@ -55,13 +55,13 @@ export function UserMenu({ user }: UserMenuProps) {
     return (
       <div className="flex items-center gap-2">
         <Link
-          href="/auth/login"
+          href="/login"
           className="rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 transition"
         >
           登录
         </Link>
         <Link
-          href="/auth/register"
+          href="/register"
           className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 transition"
         >
           注册

@@ -16,7 +16,7 @@ export default async function AdminLayout({
 
   // 未登录或非管理员重定向
   if (!user || user.role !== "ADMIN") {
-    redirect("/auth/login");
+    redirect("/login");
   }
 
   return (

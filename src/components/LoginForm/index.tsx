@@ -75,7 +75,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       {/* 注册链接 */}
       <p className="text-center text-sm text-gray-500">
         还没有账号？
-        <Link href="/auth/register" className="ml-1 text-blue-600 hover:text-blue-700">
+        <Link href="/register" className="ml-1 text-blue-600 hover:text-blue-700">
           立即注册
         </Link>
       </p>

@@ -26,7 +26,7 @@ export default function CheckoutPage() {
   // 未登录重定向
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/auth/login");
+      router.push("/login");
     }
   }, [status, router]);
 

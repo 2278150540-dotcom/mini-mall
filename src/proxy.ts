@@ -6,5 +6,5 @@ export default auth;
 
 // 仅匹配需要保护的路由
 export const config = {
-  matcher: ["/admin/:path*", "/cart/:path*", "/checkout/:path*", "/orders/:path*", "/auth/:path*"],
+  matcher: ["/admin/:path*", "/cart/:path*", "/checkout/:path*", "/orders/:path*", "/login/:path*", "/register/:path*"],
 };

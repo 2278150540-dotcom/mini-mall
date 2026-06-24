@@ -24,7 +24,7 @@ export default async function HomePage() {
             浏览商品
           </Link>
           <Link
-            href="/auth/register"
+            href="/register"
             className="rounded-lg border border-gray-300 px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
           >
             立即注册

@@ -2,28 +2,30 @@
   "permissions": {
     "allow": [
       "Read",
-      "write",
       "Bash(npm *)",
       "Bash(git *)",
-      "Bash(node *)"
+      "Bash(node *)",
+      "Bash(npx prisma *)",
+      "Bash(npx tsx *)",
+      "Bash(npx playwright *)"
     ],
     "deny": [
       "Bash(rm -rf *)"
     ]
   },
-  "hooks": {
-   "PostToolUse": [
-     {
-      "matcher": "Write|Edit",
-      "hooks": [
-        {
-         "type": "command",
-         "command": "echo \"文件已修改，建议检查一下改了什么\""
-        }
-      ]
-     }
-   ]
-  },
   "model": "sonnet",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"文件已修改，建议检查一下改了什么\""
+          }
+        ]
+      }
+    ]
+  },
   "autoCompactWindow": 800000
 }

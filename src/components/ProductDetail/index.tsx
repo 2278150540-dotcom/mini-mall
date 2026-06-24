@@ -32,7 +32,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
   // 加入购物车（需要 product.id，通过 prop 传入）
   const handleAddToCart = async () => {
     if (!session?.user) {
-      router.push("/auth/login");
+      router.push("/login");
       return;
     }
     // product.id 需要从父组件传入

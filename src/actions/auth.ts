@@ -45,26 +45,21 @@ export async function register(formData: FormData) {
   });
 
   // 注册成功后自动登录
-  try {
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+  const result = await signIn("credentials", {
+    email,
+    password,
+    redirect: false,
+  });
 
-    if (result?.error) {
-      return { error: "注册成功，但自动登录失败，请手动登录" };
-    }
-
-    return { success: true };
-  } catch {
+  if (result?.error) {
     return { error: "注册成功，但自动登录失败，请手动登录" };
   }
+
+  return { success: true };
 }
 
 /**
  * 用户登录
- * Auth.js v5 beta: signIn 即使 redirect: false 也可能抛出 CredentialsSignin
  */
 export async function login(formData: FormData) {
   const parsed = loginSchema.safeParse({
@@ -78,22 +73,17 @@ export async function login(formData: FormData) {
 
   const { email, password } = parsed.data;
 
-  try {
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+  const result = await signIn("credentials", {
+    email,
+    password,
+    redirect: false,
+  });
 
-    if (result?.error) {
-      return { error: "邮箱或密码错误" };
-    }
-
-    return { success: true };
-  } catch {
-    // Auth.js v5 beta 在 credentials 失败时抛出而非返回 { error }
+  if (result?.error) {
     return { error: "邮箱或密码错误" };
   }
+
+  return { success: true };
 }
 
 /**

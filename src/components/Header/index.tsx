@@ -1,17 +1,39 @@
 /**
  * 页面顶部导航栏
- * Server Component — 通过 auth() 获取 session
+ * Server Component — 通过 auth() 获取 session，查询购物车数量
  */
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { UserMenu } from "./UserMenu";
 import { ShoppingCartIcon } from "lucide-react";
 import type { HeaderProps } from "./types";
 
 export async function Header(_props: HeaderProps) {
   const session = await auth();
-  const user = session?.user;
-  const cartCount = 0; // TODO: Phase 4 从数据库获取购物车数量
+  const sessionUser = session?.user as Record<string, unknown> | undefined;
+  const userId = sessionUser?.id as string | undefined;
+
+  // 登录用户查询购物车商品总数
+  let cartCount = 0;
+  if (userId) {
+    const result = await prisma.cartItem.aggregate({
+      where: { userId },
+      _sum: { quantity: true },
+    });
+    cartCount = result._sum.quantity ?? 0;
+  }
+
+  // UserMenu 需要 null 类型表示未登录
+  const user = sessionUser
+    ? {
+        id: sessionUser.id as string,
+        name: sessionUser.name as string,
+        email: sessionUser.email as string,
+        role: sessionUser.role as string,
+        membershipLevel: sessionUser.membershipLevel as string,
+      }
+    : null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-100 bg-white">

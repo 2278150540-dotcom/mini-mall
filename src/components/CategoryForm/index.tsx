@@ -5,12 +5,14 @@
  * Client Component：需要内联编辑交互
  */
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createCategory, updateCategory, deleteCategory } from "@/actions/admin";
 import { EditIcon, Trash2Icon, PlusIcon, CheckIcon, XIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import type { CategoryFormProps } from "./types";
 
 export function CategoryForm({ categories: initialCategories }: CategoryFormProps) {
+  const router = useRouter();
   const [categories, setCategories] = useState(initialCategories);
   const [showCreate, setShowCreate] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -31,8 +33,7 @@ export function CategoryForm({ categories: initialCategories }: CategoryFormProp
       toast.success("分类已创建");
       setShowCreate(false);
       (e.target as HTMLFormElement).reset();
-      // 重新加载分类列表
-      window.location.reload();
+      router.refresh();
     }
     setSubmitting(false);
   };
@@ -50,7 +51,7 @@ export function CategoryForm({ categories: initialCategories }: CategoryFormProp
     } else {
       toast.success("分类已更新");
       setEditingId(null);
-      window.location.reload();
+      router.refresh();
     }
     setSubmitting(false);
   };
@@ -65,7 +66,7 @@ export function CategoryForm({ categories: initialCategories }: CategoryFormProp
       toast.error(result.error);
     } else {
       toast.success("分类已删除");
-      window.location.reload();
+      router.refresh();
     }
     setDeletingId(null);
   };

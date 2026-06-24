@@ -168,6 +168,8 @@ export function ProductForm({ product, categories }: ProductFormProps) {
       <div className="rounded-xl border border-gray-100 bg-white p-6 space-y-4">
         <h3 className="text-sm font-medium text-gray-900">状态</h3>
         <label className="flex items-center gap-2 cursor-pointer">
+          {/* hidden input 确保未选中时发送 "false" */}
+          <input type="hidden" name="isActive" value="false" />
           <input
             name="isActive"
             type="checkbox"

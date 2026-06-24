@@ -7,7 +7,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { deleteProduct } from "@/actions/admin";
-import { formatPrice, formatDateTime } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
 import { EditIcon, Trash2Icon, PlusIcon, EyeOffIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import type { ProductTableProps } from "./types";

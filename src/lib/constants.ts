@@ -52,3 +52,12 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   DELIVERED: "已签收",
   CANCELLED: "已取消",
 };
+
+// 订单状态颜色（统一用于 OrderCard / OrderTable / OrderDetail）
+export const ORDER_STATUS_COLORS: Record<string, string> = {
+  PENDING:   "bg-yellow-100 text-yellow-700",
+  CONFIRMED: "bg-blue-100 text-blue-700",
+  SHIPPED:   "bg-purple-100 text-purple-700",
+  DELIVERED: "bg-green-100 text-green-700",
+  CANCELLED: "bg-gray-100 text-gray-500",
+};

@@ -8,8 +8,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { updateOrderStatus } from "@/actions/admin";
 import { formatPrice, formatDateTime } from "@/lib/utils";
-import { ORDER_STATUS, ORDER_STATUS_LABELS } from "@/lib/constants";
-import { EyeIcon, CheckIcon, TruckIcon, XIcon, BanIcon } from "lucide-react";
+import { ORDER_STATUS, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "@/lib/constants";
+import { EyeIcon, CheckIcon, TruckIcon, XIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import type { OrderTableProps } from "./types";
 
@@ -28,15 +28,6 @@ const STATUS_ACTIONS: Record<string, Array<{ status: string; label: string; icon
   ],
   DELIVERED: [],
   CANCELLED: [],
-};
-
-// 状态颜色
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: "bg-yellow-100 text-yellow-700",
-  CONFIRMED: "bg-blue-100 text-blue-700",
-  SHIPPED: "bg-purple-100 text-purple-700",
-  DELIVERED: "bg-green-100 text-green-700",
-  CANCELLED: "bg-gray-100 text-gray-500",
 };
 
 export function OrderTable({ orders, filterStatus }: OrderTableProps) {
@@ -143,7 +134,7 @@ export function OrderTable({ orders, filterStatus }: OrderTableProps) {
                   <td className="px-4 py-3">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        STATUS_COLORS[order.status] ?? "bg-gray-100 text-gray-600"
+                        ORDER_STATUS_COLORS[order.status] ?? "bg-gray-100 text-gray-600"
                       }`}
                     >
                       {ORDER_STATUS_LABELS[order.status] ?? order.status}

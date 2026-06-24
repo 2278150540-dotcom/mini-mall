@@ -12,6 +12,7 @@ export function Pagination({
   currentPage,
   totalPages,
   basePath = "/products",
+  searchParams,
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
@@ -23,8 +24,12 @@ export function Pagination({
     visiblePages.push(i);
   }
 
-  // 构建带参数的分页链接
-  const pageLink = (page: number) => `${basePath}?page=${page}`;
+  // 构建带参数的分页链接，保留已有查询参数
+  const pageLink = (page: number) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("page", String(page));
+    return `${basePath}?${params.toString()}`;
+  };
 
   return (
     <nav className="flex items-center justify-center gap-1 mt-8">

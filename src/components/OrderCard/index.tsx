@@ -4,19 +4,11 @@
  */
 import Link from "next/link";
 import { formatPrice, formatDateTime } from "@/lib/utils";
-import { ORDER_STATUS_LABELS } from "@/lib/constants";
+import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "@/lib/constants";
 import type { OrderCardProps } from "./types";
 
 export function OrderCard({ order }: OrderCardProps) {
   const statusLabel = ORDER_STATUS_LABELS[order.status] ?? order.status;
-
-  const statusColor: Record<string, string> = {
-    PENDING: "bg-yellow-100 text-yellow-700",
-    CONFIRMED: "bg-blue-100 text-blue-700",
-    SHIPPED: "bg-purple-100 text-purple-700",
-    DELIVERED: "bg-green-100 text-green-700",
-    CANCELLED: "bg-gray-100 text-gray-500",
-  };
 
   return (
     <Link
@@ -30,12 +22,14 @@ export function OrderCard({ order }: OrderCardProps) {
           </p>
           <p className="mt-1 text-sm text-gray-600">
             {order.items.map((i) => i.product.name).join("、")}
-            等 {order.items.reduce((s, i) => s + i.quantity, 0)} 件商品
+            {order.items.length > 1
+              ? ` 等 ${order.items.reduce((s, i) => s + i.quantity, 0)} 件商品`
+              : ` × ${order.items[0].quantity}`}
           </p>
         </div>
         <div className="text-right">
           <span
-            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColor[order.status] ?? "bg-gray-100 text-gray-500"}`}
+            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${ORDER_STATUS_COLORS[order.status] ?? "bg-gray-100 text-gray-500"}`}
           >
             {statusLabel}
           </span>

@@ -90,47 +90,44 @@ export async function createOrder(formData: FormData) {
   const discount = Math.round(subtotal * discountRate * 100) / 100;
   const total = Math.round((subtotal - discount) * 100) / 100;
 
-  // 创建订单 + OrderItems（事务）
-  const order = await prisma.order.create({
-    data: {
-      userId,
-      subtotal,
-      discount,
-      total,
-      shippingAddress: JSON.stringify(parsed.data.shippingAddress),
-      status: "PENDING",
-      items: {
-        create: orderItems,
+  // 事务：创建订单 + 扣库存 + 清空购物车 + 确认 + 更新消费
+  const [order, updatedUser] = await prisma.$transaction(async (tx) => {
+    // 1. 创建订单 + OrderItems
+    const created = await tx.order.create({
+      data: {
+        userId,
+        subtotal,
+        discount,
+        total,
+        shippingAddress: JSON.stringify(parsed.data.shippingAddress),
+        status: "CONFIRMED", // 模拟支付，直接确认
+        items: { create: orderItems },
       },
-    },
-    include: { items: true },
-  });
-
-  // 扣减库存
-  for (const item of cartItems) {
-    await prisma.product.update({
-      where: { id: item.productId },
-      data: { stock: { decrement: item.quantity } },
+      include: { items: true },
     });
-  }
 
-  // 清空购物车
-  await prisma.cartItem.deleteMany({ where: { userId } });
+    // 2. 扣减库存
+    for (const item of cartItems) {
+      await tx.product.update({
+        where: { id: item.productId },
+        data: { stock: { decrement: item.quantity } },
+      });
+    }
 
-  // 模拟支付确认（自动变为 CONFIRMED）
-  await prisma.order.update({
-    where: { id: order.id },
-    data: { status: "CONFIRMED" },
+    // 3. 清空购物车
+    await tx.cartItem.deleteMany({ where: { userId } });
+
+    // 4. 更新累计消费
+    const user = await tx.user.update({
+      where: { id: userId },
+      data: { totalSpent: { increment: total } },
+      select: { totalSpent: true, membershipLevel: true },
+    });
+
+    return [created, user] as const;
   });
 
-  // 更新累计消费
-  const updatedUser = await prisma.user.update({
-    where: { id: userId },
-    data: { totalSpent: { increment: total } },
-    select: { totalSpent: true, membershipLevel: true },
-  });
-
-  // 检查会员升级
+  // 检查会员升级（在事务外，失败不影响订单）
   const newLevel = getMembershipLevel(updatedUser.totalSpent);
   if (newLevel !== currentLevel) {
     await prisma.user.update({

@@ -9,11 +9,11 @@ export function slugify(text: string): string {
     .toString()
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, "-")       // 空格替换为连字符
-    .replace(/[^\w\-]+/g, "")   // 移除非单词字符
-    .replace(/\-\-+/g, "-")     // 合并多个连字符
-    .replace(/^-+/, "")          // 移除开头连字符
-    .replace(/-+$/, "");         // 移除末尾连字符
+    .replace(/\s+/g, "-")                   // 空格替换为连字符
+    .replace(/[^\w\-一-鿿]+/g, "")  // 移除非单词/中文字符
+    .replace(/\-\-+/g, "-")                 // 合并多个连字符
+    .replace(/^-+/, "")                      // 移除开头连字符
+    .replace(/-+$/, "");                     // 移除末尾连字符
 }
 
 /**
